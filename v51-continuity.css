@@ -1,0 +1,176 @@
+/* BOO! V5.1 — connected product index + consistent section rhythm */
+:root { --section-anchor-offset: 96px; }
+html { scroll-padding-top: var(--section-anchor-offset); }
+
+/* The product strip is now a true navigation rail, not three disconnected labels. */
+.hero-band {
+  position: relative;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: stretch;
+  gap: 9px;
+  margin-top: clamp(20px, 2.4vw, 30px);
+  padding: 10px;
+  border: 1px solid rgba(181, 108, 255, .25);
+  border-radius: 16px;
+  background: linear-gradient(112deg, rgba(33, 17, 49, .88), rgba(13, 7, 22, .94));
+  box-shadow: inset 0 1px rgba(255,255,255,.045), 0 16px 42px rgba(0,0,0,.18);
+  isolation: isolate;
+}
+.hero-band::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 18px;
+  right: 18px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(191,128,255,.28), transparent);
+  pointer-events: none;
+}
+.hero-band > .band-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: #f7efff;
+  text-decoration: none;
+  transition: transform .48s cubic-bezier(.16,1,.3,1), background .35s ease,
+              border-color .35s ease, box-shadow .45s ease;
+}
+.hero-band > .band-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(190,126,255,.24);
+  background: linear-gradient(120deg, rgba(130,58,184,.16), rgba(70,34,103,.08));
+  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 8px 22px rgba(0,0,0,.12);
+}
+.hero-band > .band-item:active { transform: translateY(0) scale(.99); }
+.hero-band > .band-item:focus-visible,
+.hero-band > .band-arrow:focus-visible {
+  outline: 2px solid #c58bff;
+  outline-offset: 3px;
+}
+.hero-band .band-copy { display: block; min-width: 0; }
+.hero-band .band-item b {
+  display: block;
+  color: #f4eaff;
+  font-size: 13px;
+  line-height: 1.25;
+  transition: transform .42s cubic-bezier(.16,1,.3,1), color .3s ease;
+}
+.hero-band .band-item small {
+  display: block;
+  margin-top: 4px;
+  color: #ac9abf;
+  font-size: 11px;
+  line-height: 1.35;
+  transition: transform .42s cubic-bezier(.16,1,.3,1), color .3s ease;
+}
+.hero-band > .band-item:hover b { transform: translateX(2px); color: #fff; }
+.hero-band > .band-item:hover small { transform: translateX(3px); color: #d7c2ef; }
+.hero-band > .band-item .band-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-color: rgba(193,137,255,.22);
+  background: rgba(118,62,165,.10);
+  color: #d1aaff;
+  transition: transform .55s cubic-bezier(.22,1.35,.35,1), background .3s ease,
+              border-color .3s ease, box-shadow .3s ease;
+}
+.hero-band > .band-item:hover .band-icon {
+  transform: translateY(-2px) rotate(-5deg) scale(1.045);
+  border-color: rgba(211,171,255,.52);
+  background: rgba(157,87,212,.19);
+  box-shadow: 0 0 22px rgba(171,93,231,.12);
+}
+.hero-band > .band-arrow {
+  align-self: center;
+  justify-self: center;
+  margin: 0 3px;
+  border-color: rgba(193,137,255,.2);
+  background: rgba(74,38,103,.22);
+  color: #d7baff;
+}
+
+/* Bring the first pricing section directly under the product rail. */
+#cheat.cheat-section {
+  padding-top: clamp(30px, 3.1vw, 43px);
+  border-top: 0;
+  scroll-margin-top: var(--section-anchor-offset);
+}
+#cheat .section-top { padding-bottom: 17px; }
+#cheat .heading-row { margin-top: 21px; margin-bottom: 27px; }
+#spoofer, #showcase, #support { scroll-margin-top: var(--section-anchor-offset); }
+#spoofer-lifetime { scroll-margin-top: calc(var(--section-anchor-offset) + 18px); }
+
+/* Keep the product grid visually attached to its section heading. */
+.pricing .prices { gap: clamp(10px, 1.2vw, 15px); }
+.pricing .price {
+  border-color: rgba(180,111,237,.25);
+  background: linear-gradient(150deg, rgba(35,19,51,.98), rgba(16,8,25,.99) 76%);
+  box-shadow: 0 16px 42px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.035);
+}
+.pricing .price:hover {
+  border-color: rgba(196,139,255,.58);
+  box-shadow: 0 20px 46px rgba(0,0,0,.27), 0 0 28px rgba(143,62,201,.12), inset 0 1px rgba(255,255,255,.045);
+}
+.pricing .lifetime {
+  border-color: rgba(190,116,255,.52);
+  background: linear-gradient(145deg, rgba(55,23,78,.98), rgba(20,9,31,.99) 78%);
+}
+.pricing .price-button { min-height: 45px; }
+
+@media (max-width: 760px) {
+  :root { --section-anchor-offset: 78px; }
+  .hero-band {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 7px;
+    margin-top: 18px;
+    padding: 8px;
+    border-radius: 14px;
+  }
+  .hero-band > .band-item { gap: 9px; padding: 9px 8px; border-radius: 9px; }
+  .hero-band > .band-item:nth-child(3) { grid-column: 1 / -1; }
+  .hero-band .band-item b { font-size: 12px; }
+  .hero-band .band-item small { font-size: 10px; }
+  .hero-band > .band-item .band-icon { flex-basis: 34px; width: 34px; height: 34px; font-size: 13px; }
+  .hero-band > .band-arrow { display: none; }
+  #cheat.cheat-section { padding-top: 28px; }
+  #cheat .section-top { padding-bottom: 14px; }
+  #cheat .heading-row { margin-top: 19px; margin-bottom: 23px; }
+}
+@media (max-width: 390px) {
+  .hero-band > .band-item { padding: 8px 6px; gap: 7px; }
+  .hero-band > .band-item .band-icon { flex-basis: 30px; width: 30px; height: 30px; }
+  .hero-band .band-item b { font-size: 11px; }
+  .hero-band .band-item small { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-band > .band-item,
+  .hero-band .band-item b,
+  .hero-band .band-item small,
+  .hero-band .band-item .band-icon { transition: none !important; }
+  .hero-band > .band-item:hover { transform: none; }
+}
+
+/* Match the original staggered entrance after the intro has closed. */
+.motion-ready .hero-band > .band-item,
+.motion-ready .hero-band > .band-arrow {
+  animation: intro-rise .72s cubic-bezier(.16,1,.3,1) both;
+  animation-delay: var(--rail-delay, 420ms);
+}
+.hero-band > .band-item:nth-child(2) { --rail-delay: 490ms; }
+.hero-band > .band-item:nth-child(3) { --rail-delay: 560ms; }
+.hero-band > .band-arrow { --rail-delay: 630ms; }
+@media (hover:none), (pointer:coarse) {
+  .hero-band > .band-item:hover { transform: none; box-shadow: none; }
+  .hero-band > .band-item:hover b,
+  .hero-band > .band-item:hover small { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-ready .hero-band > .band-item,
+  .motion-ready .hero-band > .band-arrow { animation: none !important; }
+}

@@ -1,0 +1,73 @@
+/* BOO! 4.2 / motion system. Layout and content untouched. */
+:root{--silk:cubic-bezier(.16,1,.3,1);--elastic:cubic-bezier(.2,1.35,.35,1);--exit:cubic-bezier(.4,0,.7,1)}
+/* Masked line entrance with a stable baseline, including wrapped mobile text. */
+.motion-line{display:block;overflow:clip;overflow-clip-margin:7px;padding-bottom:.055em;margin-bottom:-.055em}
+.motion-line-inner{display:block;color:inherit!important}
+.motion-ready .hero h1{animation:none}
+.ultra-ready .hero h1 .motion-line-inner{animation:line-arrive 1.08s var(--silk) both;animation-delay:calc(90ms + var(--line-index,0)*110ms)}
+@keyframes line-arrive{0%{transform:translateY(112%) skewY(4deg);opacity:0}100%{transform:none;opacity:1}}
+.ultra-ready .heading-row h2.reveal{translate:none!important;opacity:1;transition:none}
+.ultra-ready .heading-row h2.reveal .motion-line-inner{transform:translateY(110%);opacity:0;transition:transform .95s var(--silk),opacity .7s var(--silk);transition-delay:calc(var(--line-index,0)*100ms)}
+.ultra-ready .heading-row h2.revealed .motion-line-inner{transform:none;opacity:1}
+/* Layered showcase, with motion only while the scene is visible. */
+.ambient-orb{position:absolute;z-index:-1;pointer-events:none;inset:-38% -28% 12% 20%;border-radius:50%;background:radial-gradient(ellipse,#ad81ff23,transparent 65%);animation:orb-drift 9s ease-in-out infinite alternate;animation-play-state:paused}
+.hero-visual.in-view .ambient-orb{animation-play-state:running}
+@keyframes orb-drift{0%{transform:translate3d(-9%,5%,0) scale(.92);opacity:.5}100%{transform:translate3d(9%,-5%,0) scale(1.12);opacity:1}}
+.visual-sweep{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.visual-sweep::before{content:'';position:absolute;inset:-20% -45%;background:linear-gradient(112deg,transparent 43%,#c4acff0c 48%,#eadfff12 50%,transparent 55%);transform:translateX(-85%);animation:scene-sweep 9s linear infinite;animation-play-state:paused}
+.hero-visual.in-view .visual-sweep::before{animation-play-state:running}
+@keyframes scene-sweep{0%,62%{transform:translateX(-85%)}83%,100%{transform:translateX(85%)}}
+.hero-visual .shot{transition:transform 150ms linear;transform:translate3d(var(--mx),var(--my),0) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(-2deg)}
+.hero-visual:hover .shot{transform:translate3d(var(--mx),var(--my),0) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(-.25deg)}
+.hero-visual .visual-light,.hero-visual .visual-type,.hero-visual .visual-grid,.hero-visual .ghost{transition:translate 150ms linear,transform 150ms linear}
+.hero-visual .visual-grid{translate:calc(var(--mx)*-.48) calc(var(--my)*-.48)}
+.hero-visual .visual-type{translate:calc(var(--mx)*-.8) calc(var(--my)*-.8)}
+.hero-visual .ghost{translate:calc(var(--mx)*1.12) calc(var(--my)*1.12)}
+.hero-visual .shot-top,.hero-visual .shot-bottom{transition:background .5s var(--silk),color .5s var(--silk)}
+.hero-visual:hover .shot-top,.hero-visual:hover .shot-bottom{background:#211b2c;color:#c7bddb}
+.frame-icon{display:inline-block;transition:transform .5s var(--elastic),color .25s}.hero-visual:hover .frame-icon{transform:translate(2px,-2px);color:var(--violet)}
+.motion-ready .hero-visual .visual-caption,.motion-ready .hero-visual .visual-footer{animation:frame-label .95s var(--silk) .45s both}
+@keyframes frame-label{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+.hero-visual.in-view .dot{animation:dot-pulse 2.8s ease-in-out infinite}
+@keyframes dot-pulse{0%,100%{scale:1;opacity:.7}50%{scale:1.28;opacity:1}}
+/* Reveal variations: independent of interactive transforms. */
+.motion-ready .gallery.reveal,.motion-ready .identity.reveal{translate:0 26px;scale:.98;transition:opacity .85s var(--silk),translate .95s var(--silk),scale .95s var(--silk)}
+.motion-ready .gallery.revealed,.motion-ready .identity.revealed{translate:0 0;scale:1}
+.motion-ready .price.reveal{translate:0 28px;scale:.97;transition:opacity .8s var(--silk),translate .85s var(--silk),scale .85s var(--silk),transform .5s var(--silk),border-color .3s}
+.motion-ready .price.revealed{translate:0 0;scale:1}
+.motion-ready .price.reveal-done{transition:transform .5s var(--silk),border-color .3s,box-shadow .45s}
+.section-label i{transition:scale .45s var(--elastic)}.section-top:hover .section-label i{scale:1.5}
+/* Local magnetic motion and touch-friendly click feedback. */
+.ultra-ready .magnetic{translate:var(--mag-x,0px) var(--mag-y,0px);transition:translate .5s var(--silk),transform .45s var(--silk),background .25s,border-color .25s,color .25s}
+.ultra-ready .magnetic.is-tracking{transition:translate .18s ease-out,transform .3s var(--silk),background .25s,border-color .25s,color .25s}
+.ink-ripple{position:absolute;pointer-events:none;z-index:2;width:12px;height:12px;left:var(--ink-x);top:var(--ink-y);border-radius:50%;background:currentColor;opacity:0;translate:-50% -50%;animation:ink-wave .64s var(--silk) both}
+@keyframes ink-wave{0%{scale:0;opacity:.24}100%{scale:28;opacity:0}}
+.btn:focus-visible::after,.price-button:focus-visible::after{transform:translateX(120%)}
+.price,.identity{isolation:isolate;position:relative;overflow:hidden}
+.price::before,.identity::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .48s var(--silk);background:radial-gradient(220px circle at var(--light-x,50%) var(--light-y,50%),#9f79e42a,transparent 85%)}
+.price.is-lit::before,.identity.is-lit::before{opacity:1}
+.price-top>span:last-child{transition:transform .55s var(--elastic),color .3s}.price:hover .price-top>span:last-child{transform:translateY(-3px) scale(1.08);color:var(--violet)}
+.price h3{transition:translate .5s var(--silk)}.price:hover h3{translate:0 -2px}
+.price:hover .price-amount{transform:translateY(-3px) scale(1.025)}
+.identity-art img{transition:transform .7s var(--elastic)}.identity:hover img{transform:rotate(-9deg) scale(1.12)}
+.identity-bottom h3{transition:translate .55s var(--silk)}.identity:hover h3{translate:3px 0}
+.gallery-tab{isolation:isolate}.gallery-tab.active::before{content:'';position:absolute;inset:auto 10px 3px;height:1px;background:var(--violet);transform-origin:left;animation:tab-line .5s var(--silk) both;pointer-events:none}
+@keyframes tab-line{from{scale:0 1;opacity:0}to{scale:1;opacity:.9}}
+.gallery-overlay>span.gallery-label-change{animation:label-change .48s var(--silk) both}
+@keyframes label-change{from{opacity:0;translate:0 6px}to{opacity:1;translate:none}}
+#gallery-count.count-change{animation:label-change .48s var(--silk) both}
+.faq summary{transition:color .25s,translate .45s var(--silk)}.faq summary:hover{translate:3px 0}.faq details[open] summary{color:var(--violet)}
+.contact-link{transition:color .25s,translate .5s var(--silk)}.contact-link:hover{translate:3px 0}
+.back-top{display:inline-block;transition:transform .5s var(--elastic),color .25s}.back-top:hover{transform:translateY(-3px)}
+/* Popup content enters in a stagger, independent from the modal itself. */
+#plan-dialog[open]:not(.closing) .dialog-inner>*:not(.close){animation:popup-child .68s var(--silk) both;animation-delay:calc(50ms + var(--pop-i,0)*55ms)}
+#plan-dialog .dialog-inner h2{--pop-i:1}#plan-dialog .dialog-inner p{--pop-i:2}#plan-dialog .dialog-inner strong{--pop-i:3}#plan-dialog .dialog-inner .btn{--pop-i:4}
+@keyframes popup-child{from{opacity:0;translate:0 14px}to{opacity:1;translate:none}}
+#image-dialog[open]:not(.closing) img{animation:image-in .65s var(--silk) both}
+@keyframes image-in{from{opacity:.5;scale:.985}to{opacity:1;scale:1}}
+@media(max-width:760px){.motion-ready nav.open .nav-item{transition-delay:calc(var(--nav-delay,0ms) + 35ms)}.motion-ready .gallery.reveal,.motion-ready .identity.reveal,.motion-ready .price.reveal{translate:0 16px}.motion-ready .gallery.revealed,.motion-ready .identity.revealed,.motion-ready .price.revealed{translate:0 0}.hero-visual .visual-sweep{display:none}}
+@media(hover:none),(pointer:coarse){.ultra-ready .magnetic{translate:none}.price:hover .price-amount,.price:hover h3,.identity:hover img{transform:none;translate:none}.contact-link:hover{translate:none}}
+@media(prefers-reduced-motion:reduce){.ultra-ready .motion-line-inner,.ultra-ready .heading-row h2.reveal .motion-line-inner{animation:none!important;transform:none!important;opacity:1!important;transition:none!important}.motion-ready .gallery.reveal,.motion-ready .identity.reveal,.motion-ready .price.reveal{opacity:1!important;translate:none!important;scale:1!important}.ambient-orb,.visual-sweep,.ink-ripple{display:none!important}.ultra-ready .magnetic{translate:none!important}.hero-visual .dot{animation:none!important}}
+.tab-hidden .ambient-orb,.tab-hidden .visual-sweep::before,.tab-hidden .ghost,.tab-hidden .hero-visual .dot{animation-play-state:paused!important}
+/* Preserve the original heading color: outer wrapper is not the accent. */
+.hero h1>.motion-line,.heading-row h2>.motion-line{color:inherit}
