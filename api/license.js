@@ -97,6 +97,16 @@ function normaliseKey(value) {
     .toUpperCase();
 }
 
+// Account names are stored lowercase with collapsed whitespace so "John" and
+// " john " count as the same owner. A key binds to the first account + HWID
+// that redeems it; a different username on the same PC is rejected.
+function normaliseAccount(value) {
+  return String(value || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
 function suffixOf(key) {
   const parts = key.split("-");
   return parts[parts.length - 1] || key.slice(-4);
@@ -202,8 +212,13 @@ function clientIp(req) {
 async function activate(req, res, body) {
   const key = normaliseKey(body.key);
   const hwid = String(body.hwid || "").slice(0, 128);
+  const account = normaliseAccount(body.user);
   if (!key) return fail(res, 400, "missing_key", "Enter a license key.");
   if (!hwid) return fail(res, 400, "missing_hwid", "This PC could not be identified.");
+  if (!account) return fail(res, 400, "missing_user", "Enter the account username that will own this key.");
+  if (account.length < 3 || account.length > 32) {
+    return fail(res, 400, "bad_user", "Username must be between 3 and 32 characters.");
+  }
 
   let row = await fetchLicense(key);
   if (!row) return fail(res, 404, "not_found", "That key does not exist. Check it for typos.");
@@ -216,15 +231,18 @@ async function activate(req, res, body) {
     return fail(res, 403, "expired", "This key has expired. Renew it from the website.");
   }
 
+  const boundAccount = normaliseAccount(row.account);
+
   if (!row.hwid) {
-    // First activation binds the key to this machine.
+    // First activation binds the key to this machine AND this account.
     row = await patchLicense(row.id, {
       hwid,
+      account,
       activated_at: new Date().toISOString(),
       last_seen_at: new Date().toISOString(),
       last_ip: clientIp(req),
     });
-    await logEvent(row.id, "activated", hwid);
+    await logEvent(row.id, "activated", `${hwid} account=${account}`);
   } else if (row.hwid !== hwid) {
     await logEvent(row.id, "hwid_mismatch", `${row.hwid} != ${hwid}`);
     return fail(
@@ -233,11 +251,24 @@ async function activate(req, res, body) {
       "hwid_mismatch",
       "This key is already bound to another PC. Open the dashboard or contact support to reset it."
     );
+  } else if (boundAccount && boundAccount !== account) {
+    await logEvent(row.id, "account_mismatch", `${boundAccount} != ${account}`);
+    return fail(
+      res,
+      403,
+      "account_mismatch",
+      "This key is already bound to another account. Sign in with the account that redeemed it."
+    );
   } else {
-    await patchLicense(row.id, {
+    // Same PC and same owner (or a legacy row created before account binding):
+    // claim the account on legacy rows and refresh timestamps.
+    const patch = {
       last_seen_at: new Date().toISOString(),
       last_ip: clientIp(req),
-    });
+    };
+    if (!boundAccount) patch.account = account;
+    row = await patchLicense(row.id, patch);
+    if (!boundAccount) await logEvent(row.id, "account_bound", account);
   }
 
   const lifetime = row.plan === "LT";
@@ -250,12 +281,13 @@ async function activate(req, res, body) {
     expiresUnix = Math.floor(Date.parse(when) / 1000);
   }
 
-  const token = signSession({ k: key, h: hwid, exp: lifetime ? 0 : expiresUnix });
+  const token = signSession({ k: key, h: hwid, u: account, exp: lifetime ? 0 : expiresUnix });
   return reply(res, 200, {
     ok: true,
     token,
     plan: row.plan,
     suffix: suffixOf(key),
+    user: account,
     expires_unix: lifetime ? 0 : expiresUnix,
     lifetime,
   });
@@ -264,9 +296,12 @@ async function activate(req, res, body) {
 async function session(req, res, body) {
   const token = String(body.token || "");
   const hwid = String(body.hwid || "").slice(0, 128);
+  const account = normaliseAccount(body.user);
   const payload = verifySession(token);
   if (!payload) return fail(res, 401, "bad_token", "Saved session is invalid. Enter your key again.");
+  if (!payload.u) return fail(res, 401, "bad_token", "Saved session is outdated. Enter your key again.");
   if (payload.h !== hwid) return fail(res, 403, "hwid_mismatch", "This session belongs to another PC.");
+  if (payload.u !== account) return fail(res, 403, "account_mismatch", "This session belongs to another account.");
 
   const row = await fetchLicense(payload.k);
   if (!row) return fail(res, 404, "not_found", "License no longer exists.");
@@ -275,15 +310,24 @@ async function session(req, res, body) {
   if (row.hwid && row.hwid !== hwid) {
     return fail(res, 403, "hwid_mismatch", "This key is bound to another PC.");
   }
+  const boundAccount = normaliseAccount(row.account);
+  if (boundAccount && boundAccount !== account) {
+    return fail(res, 403, "account_mismatch", "This key is bound to another account.");
+  }
+  if (!boundAccount) {
+    // Legacy row: stamp the account that owns the signed session.
+    await patchLicense(row.id, { account });
+  }
 
   await patchLicense(row.id, { last_seen_at: new Date().toISOString(), last_ip: clientIp(req) });
 
   const lifetime = row.plan === "LT";
   return reply(res, 200, {
     ok: true,
-    token: signSession({ k: payload.k, h: hwid, exp: lifetime ? 0 : expiryUnix(row) }),
+    token: signSession({ k: payload.k, h: hwid, u: account, exp: lifetime ? 0 : expiryUnix(row) }),
     plan: row.plan,
     suffix: suffixOf(payload.k),
+    user: account,
     expires_unix: lifetime ? 0 : expiryUnix(row),
     lifetime,
   });
@@ -309,6 +353,7 @@ async function lookup(req, res, body) {
     lifetime: row.plan === "LT",
     activated: Boolean(row.activated_at),
     hwid: masked,
+    account: row.account ? String(row.account).slice(0, 1) + "***" : "",
     last_seen_at: row.last_seen_at,
     note: row.note || "",
   });
@@ -410,16 +455,17 @@ async function adminResetHwid(req, res, body) {
   const key = normaliseKey(body.key);
   const row = await fetchLicense(key);
   if (!row) return fail(res, 404, "not_found", "Key not found.");
-  await patchLicense(row.id, { hwid: null, activated_at: null });
+  // Full unbind: the next activation may pick a new PC and a new account.
+  await patchLicense(row.id, { hwid: null, account: null, activated_at: null });
   await logEvent(row.id, "hwid_reset", "admin");
-  return reply(res, 200, { ok: true, key, hwid: null });
+  return reply(res, 200, { ok: true, key, hwid: null, account: null });
 }
 
 async function adminList(req, res, body) {
   const term = String(body.query || "").trim();
   const filter = term ? `&license_key=ilike.*${encodeURIComponent(term)}*` : "";
   const rows = await supabase(
-    `licenses?select=license_key,plan,status,hwid,expires_at,activated_at,last_seen_at,note,created_at&order=created_at.desc&limit=200${filter}`
+    `licenses?select=license_key,plan,status,hwid,account,expires_at,activated_at,last_seen_at,note,created_at&order=created_at.desc&limit=200${filter}`
   );
   return reply(res, 200, { ok: true, licenses: rows || [] });
 }

@@ -17,6 +17,7 @@ create table if not exists public.licenses (
   plan          text not null check (plan in ('1D','3D','1W','1M','3M','LT')),
   status        text not null default 'active' check (status in ('active','blocked')),
   hwid          text,
+  account       text,
   note          text,
   last_ip       text,
   created_at    timestamptz not null default now(),
@@ -24,6 +25,9 @@ create table if not exists public.licenses (
   expires_at    timestamptz,
   last_seen_at  timestamptz
 );
+
+-- Migration for databases created before account binding (idempotent).
+alter table public.licenses add column if not exists account text;
 
 create index if not exists licenses_status_idx on public.licenses (status);
 create index if not exists licenses_created_idx on public.licenses (created_at desc);

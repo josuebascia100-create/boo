@@ -1,0 +1,19 @@
+-- Run once in the SAME Supabase project that /api/license uses.
+--
+-- Error 42P01 "relation public.licenses does not exist" means this SQL Editor
+-- is open on a different project (or a different schema). Do NOT create a new
+-- empty `licenses` table here: the live keys are stored in the other project.
+--
+-- Find the correct project:
+--   Vercel -> your Boo project -> Settings -> Environment Variables
+--   -> SUPABASE_URL (https://<project-ref>.supabase.co)
+--   Then open https://supabase.com/dashboard/project/<project-ref>
+--
+-- Optional discovery query (run it in the SQL Editor you have open):
+--   select table_schema, table_name
+--   from information_schema.tables
+--   where table_name in ('licenses', 'license_events', 'launcher_releases')
+--   order by 1, 2;
+--
+-- If it returns no rows, you are in the wrong project.
+alter table public.licenses add column if not exists account text;
