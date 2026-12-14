@@ -1,0 +1,88 @@
+/* Boo! quick-link dock (bottom-left), mirrors the launcher footer links. */
+.boo-dock {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.boo-dock-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 14px 0 12px;
+  border: 1px solid rgba(181, 108, 255, 0.24);
+  border-radius: 13px;
+  background: linear-gradient(150deg, rgba(35, 18, 54, 0.94), rgba(12, 6, 20, 0.96));
+  color: #b9a9d6;
+  font: 600 12.5px/1 "DM Sans", "Arial", sans-serif;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(12px);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.24s ease, color 0.24s ease, box-shadow 0.28s ease;
+}
+
+.boo-dock-btn svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  fill: currentColor;
+  color: #b46bff;
+  transition: color 0.24s ease;
+}
+
+.boo-dock-btn span {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition: max-width 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease, margin 0.24s ease;
+}
+
+.boo-dock-btn:hover,
+.boo-dock-btn:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(205, 153, 255, 0.55);
+  color: #f7f4ff;
+  box-shadow: 0 14px 30px rgba(91, 42, 137, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  outline: none;
+}
+
+.boo-dock-btn:hover span,
+.boo-dock-btn:focus-visible span {
+  max-width: 90px;
+  opacity: 1;
+  margin-left: 1px;
+}
+
+.boo-dock-btn:hover svg,
+.boo-dock-btn:focus-visible svg {
+  color: #d3aaff;
+}
+
+.boo-dock-discord svg { color: #8f7dff; }
+
+/* Footer inline links */
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.footer-links a {
+  color: #a89dbd;
+  font-size: 12.5px;
+  transition: color 0.2s ease;
+}
+.footer-links a:hover { color: #f7f4ff; }
+
+@media (max-width: 640px) {
+  .boo-dock { left: 12px; bottom: 12px; }
+  .boo-dock-btn { height: 38px; padding: 0 10px; border-radius: 11px; }
+  .boo-dock-btn span { display: none; }
+  .footer-inner { flex-wrap: wrap; gap: 14px; }
+}

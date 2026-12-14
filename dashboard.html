@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08030f">
+<meta name="description" content="Boo! licence dashboard — check your key, manage this PC and download the latest launcher.">
+<title>Boo! — Licence Dashboard</title>
+<link rel="icon" href="assets/boo-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="db-header">
+  <div class="db-shell db-header-inner">
+    <a class="db-logo" href="index.html" aria-label="Boo! home">
+      <img src="assets/boo-icon.png" alt="" width="34" height="34">
+      <span>boo<span class="db-accent">!</span></span>
+    </a>
+    <div class="db-header-actions">
+      <a class="db-ghost" href="index.html">Back to site</a>
+      <a class="db-ghost db-discord" href="https://discord.gg/ka2Q779N2k" target="_blank" rel="noopener noreferrer">Discord ↗</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="db-shell">
+
+  <!-- =====================================================================
+       Login
+       ===================================================================== -->
+  <section id="login-view" class="db-login">
+    <div class="db-login-art" aria-hidden="true">
+      <span class="db-orbit"></span>
+      <img src="assets/boo-icon.png" alt="">
+      <span class="db-login-tag">BOO! / ACCESS</span>
+    </div>
+
+    <div class="db-login-card">
+      <span class="db-eyebrow"><i></i> LICENCE DASHBOARD</span>
+      <h1>Your key.<br><span>Your access.</span></h1>
+      <p class="db-lede">Enter the license key you received. This is the same key the launcher asks for on first run.</p>
+
+      <form id="login-form" autocomplete="off" novalidate>
+        <label class="db-label" for="key-input">License key</label>
+        <div class="db-input-wrap">
+          <input id="key-input" name="key" type="text" inputmode="text" spellcheck="false"
+                 placeholder="BOO-1M-XXXX-XXXX-XXXX" aria-describedby="login-error" required>
+          <button type="submit" class="db-btn db-primary" id="login-btn">Open dashboard</button>
+        </div>
+        <p id="login-error" class="db-error" role="alert" hidden></p>
+      </form>
+
+      <div class="db-login-foot">
+        <span>Keys are bound to one PC on first activation.</span>
+        <a href="index.html#support">Need help? ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       Dashboard
+       ===================================================================== -->
+  <section id="dash-view" class="db-dash" hidden>
+    <div class="db-dash-head">
+      <div>
+        <span class="db-eyebrow"><i></i> SIGNED IN</span>
+        <h1>Welcome back<span class="db-accent">.</span></h1>
+        <p class="db-lede">Key <strong id="dash-key">—</strong> · your products, device and downloads.</p>
+      </div>
+      <div class="db-dash-head-actions">
+        <button type="button" class="db-btn db-ghost" id="refresh-btn">Refresh</button>
+        <button type="button" class="db-btn db-ghost db-danger" id="signout-btn">Sign out</button>
+      </div>
+    </div>
+
+    <div id="dash-alert" class="db-alert" hidden></div>
+
+    <div class="db-grid">
+      <article class="db-card db-stat">
+        <span class="db-stat-label">Plan</span>
+        <strong id="stat-plan">—</strong>
+        <small id="stat-plan-note">Active access</small>
+      </article>
+      <article class="db-card db-stat">
+        <span class="db-stat-label">Status</span>
+        <strong id="stat-status">—</strong>
+        <small id="stat-status-note">Checked against the server</small>
+      </article>
+      <article class="db-card db-stat">
+        <span class="db-stat-label">Expires</span>
+        <strong id="stat-expires">—</strong>
+        <small id="stat-expires-note">Local time</small>
+      </article>
+      <article class="db-card db-stat">
+        <span class="db-stat-label">This PC</span>
+        <strong id="stat-hwid">—</strong>
+        <small>HWID bound on activation</small>
+      </article>
+    </div>
+
+    <div class="db-columns">
+      <article class="db-card db-download">
+        <div class="db-card-head">
+          <div>
+            <span class="db-eyebrow"><i></i> LAUNCHER</span>
+            <h2>Download Boo!</h2>
+          </div>
+          <span class="db-version" id="release-version">v—</span>
+        </div>
+        <p id="release-notes" class="db-muted">Checking the latest release…</p>
+        <div class="db-actions">
+          <button type="button" class="db-btn db-primary" id="download-btn" disabled>Download launcher</button>
+          <a class="db-btn db-ghost" href="https://discord.gg/ka2Q779N2k" target="_blank" rel="noopener noreferrer">Get help ↗</a>
+        </div>
+        <p class="db-hint">Always download the newest build. Older launchers are refused by the licence server after an update.</p>
+      </article>
+
+      <article class="db-card db-support">
+        <span class="db-eyebrow"><i></i> SUPPORT</span>
+        <h2>Need a hand?</h2>
+        <p class="db-muted">Lost your key, changed PC or need your HWID reset? Open a ticket in the Discord and include the masked key below.</p>
+        <div class="db-copy-row">
+          <code id="copy-key">—</code>
+          <button type="button" class="db-btn db-ghost db-small" id="copy-key-btn">Copy</button>
+        </div>
+        <div class="db-copy-row">
+          <code id="copy-hwid">—</code>
+          <button type="button" class="db-btn db-ghost db-small" id="copy-hwid-btn">Copy HWID</button>
+        </div>
+        <a class="db-btn db-primary db-wide" href="https://discord.gg/ka2Q779N2k" target="_blank" rel="noopener noreferrer">Join the Discord</a>
+      </article>
+    </div>
+  </section>
+
+  <footer class="db-footer">
+    <span>© 2026 Boo! / ROB RUN</span>
+    <a href="index.html">boocheat.vercel.app</a>
+  </footer>
+</main>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
